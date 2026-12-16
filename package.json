@@ -30,6 +30,9 @@
     "vite": "^8.3.5"
   },
   "overrides": {
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "node-abi": {
+      "semver": "^7.8.6"
+    }
   }
 }

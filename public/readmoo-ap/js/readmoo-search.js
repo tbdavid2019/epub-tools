@@ -21,13 +21,36 @@ function initReadmooSearch() {
     if (isOpen) input.focus();
   });
 
+  const attachImeGuard = (el, onConfirm) => {
+    let composing = false;
+    let lastEndedAt = -Infinity;
+    el.addEventListener('compositionstart', () => { composing = true; });
+    el.addEventListener('compositionend', () => {
+      composing = false;
+      lastEndedAt = Date.now();
+    });
+    el.addEventListener('blur', () => { composing = false; });
+    el.addEventListener('keydown', (e) => {
+      const elapsed = Date.now() - lastEndedAt;
+      if (
+        composing ||
+        e.isComposing ||
+        e.keyCode === 229 ||
+        e.which === 229 ||
+        e.key === 'Process' ||
+        (elapsed >= 0 && elapsed < 120)
+      ) {
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        onConfirm();
+      }
+    });
+  };
+
   // 只在按 Enter 或點按鈕時搜尋（不自動搜尋，避免干擾中文輸入）
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.isComposing) {
-      e.preventDefault();
-      doSearch();
-    }
-  });
+  attachImeGuard(input, doSearch);
 
   btnGo.addEventListener('click', () => doSearch());
 
@@ -37,12 +60,7 @@ function initReadmooSearch() {
   const pasteStatus = document.getElementById('paste-url-status');
   const pasteResult = document.getElementById('paste-url-result');
   if (pasteBtn && pasteInput) {
-    pasteInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.isComposing) {
-        e.preventDefault();
-        fetchByUrl();
-      }
-    });
+    attachImeGuard(pasteInput, fetchByUrl);
     pasteBtn.addEventListener('click', () => fetchByUrl());
   }
 

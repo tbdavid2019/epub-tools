@@ -691,7 +691,7 @@
         <div class="ytm-section">
           <p style="font-size:0.85rem; color:var(--c-secondary); margin-bottom:8px;">貼上 YouTube / YT Music 的播放清單、頻道或影片網址</p>
           <div class="ytm-url-row">
-            <input type="url" id="ytmUrl" placeholder="播放清單、頻道、影片網址都可以" onkeydown="if(event.key==='Enter')fetchYTMusic()">
+            <input type="url" id="ytmUrl" placeholder="播放清單、頻道、影片網址都可以">
             <button class="btn btn-primary btn-small" id="btnFetchYTM" onclick="fetchYTMusic()">抓取</button>
           </div>
           <div id="ytmStatus" class="ytm-status hidden"></div>
@@ -2350,6 +2350,36 @@
       closeMiniPlayer();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    (function bindYtmUrlImeGuard() {
+      const ytmInput = document.getElementById('ytmUrl');
+      if (!ytmInput) return;
+      let composing = false;
+      let lastEndedAt = -Infinity;
+      ytmInput.addEventListener('compositionstart', () => { composing = true; });
+      ytmInput.addEventListener('compositionend', () => {
+        composing = false;
+        lastEndedAt = Date.now();
+      });
+      ytmInput.addEventListener('blur', () => { composing = false; });
+      ytmInput.addEventListener('keydown', (event) => {
+        const elapsed = Date.now() - lastEndedAt;
+        if (
+          composing ||
+          event.isComposing ||
+          event.keyCode === 229 ||
+          event.which === 229 ||
+          event.key === 'Process' ||
+          (elapsed >= 0 && elapsed < 120)
+        ) {
+          return;
+        }
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          fetchYTMusic();
+        }
+      });
+    })();
   </script>
 </body>
 </html>

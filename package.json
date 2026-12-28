@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "dev:vite": "vite",
-    "build:vite": "vite build"
+    "build:vite": "vite build",
+    "test": "node --test tests/converter.test.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.1.5",

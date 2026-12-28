@@ -66,6 +66,7 @@ const ShieldIcon = () => (
 export default function EpubConvert() {
   const { isDark } = useTheme()
   const [file, setFile] = useState(null)
+  const [convertMode, setConvertMode] = useState('twp')
   const [isDragging, setIsDragging] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [progress, setProgress] = useState({ stage: '', percent: 0 })
@@ -128,7 +129,7 @@ export default function EpubConvert() {
             content = new TextDecoder('utf-8').decode(uint8Array)
           }
           
-          const converted = await convertToTraditional(content)
+          const converted = await convertToTraditional(content, convertMode)
           
           if (converted !== content) {
             convertedCount++
@@ -151,7 +152,7 @@ export default function EpubConvert() {
       })
 
       const originalName = file.name.replace(/\.epub$/i, '')
-      const convertedName = await convertToTraditional(originalName)
+      const convertedName = await convertToTraditional(originalName, convertMode)
       const newFileName = `${convertedName}.epub`
       saveAs(newEpub, newFileName)
 
@@ -419,6 +420,46 @@ export default function EpubConvert() {
                 >
                   <XIcon />
                 </button>
+              </div>
+
+              {/* Conversion Mode */}
+              <div className="space-y-2.5">
+                <p
+                  className="text-sm"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  轉換模式
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    { id: 'twp', label: '台灣正體＋慣用語 (twp)', desc: '同步轉換台灣常用詞彙（如「軟件」→「軟體」）' },
+                    { id: 'tw', label: '台灣正體純字形 (s2tw)', desc: '只轉換簡繁字形，不改寫既有詞彙' },
+                  ].map((mode) => {
+                    const isActive = convertMode === mode.id
+                    return (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        disabled={isProcessing}
+                        onClick={() => setConvertMode(mode.id)}
+                        className="p-4 rounded-2xl border text-left transition-all"
+                        style={{
+                          borderColor: isActive ? 'var(--accent-primary)' : 'var(--border)',
+                          background: isActive ? 'rgba(212, 165, 165, 0.1)' : 'transparent',
+                          opacity: isProcessing ? 0.6 : 1,
+                          cursor: isProcessing ? 'not-allowed' : 'pointer'
+                        }}
+                      >
+                        <p className="font-serif font-medium text-sm" style={{ color: 'var(--text-primary)' }}>
+                          {mode.label}
+                        </p>
+                        <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+                          {mode.desc}
+                        </p>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               {/* Progress Bar */}

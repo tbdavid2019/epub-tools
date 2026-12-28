@@ -413,40 +413,61 @@ export default function SettingsPanel({ settings, setSettings }) {
 
       {/* Convert Toggle */}
       <div 
-        className="flex items-center justify-between p-5 rounded-2xl"
+        className="p-5 rounded-2xl space-y-4"
         style={{ 
           background: 'var(--bg-secondary)',
           border: '1px solid var(--border)'
         }}
       >
-        <div>
-          <p 
-            className="font-serif font-medium"
-            style={{ color: 'var(--text-primary)' }}
+        <div className="flex items-center justify-between">
+          <div>
+            <p 
+              className="font-serif font-medium"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              簡體轉繁體
+            </p>
+            <p 
+              className="text-xs"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              {(settings.convertMode || 'twp') === 'twp'
+                ? '使用 OpenCC 引擎，含台灣常用詞彙轉換'
+                : '使用 OpenCC 引擎，僅轉台灣正體字形（不改詞）'}
+            </p>
+          </div>
+          <button
+            onClick={() => handleChange('convertToTraditional', !settings.convertToTraditional)}
+            className="relative w-14 h-8 rounded-full transition-colors"
+            style={{ 
+              background: settings.convertToTraditional 
+                ? 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))' 
+                : 'var(--border)'
+            }}
           >
-            簡體轉繁體
-          </p>
-          <p 
-            className="text-xs"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            使用 OpenCC 繁化姬引擎，含詞彙轉換
-          </p>
+            <span
+              className="absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-transform"
+              style={{ left: settings.convertToTraditional ? '1.75rem' : '0.25rem' }}
+            />
+          </button>
         </div>
-        <button
-          onClick={() => handleChange('convertToTraditional', !settings.convertToTraditional)}
-          className="relative w-14 h-8 rounded-full transition-colors"
-          style={{ 
-            background: settings.convertToTraditional 
-              ? 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))' 
-              : 'var(--border)'
-          }}
-        >
-          <span
-            className="absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-transform"
-            style={{ left: settings.convertToTraditional ? '1.75rem' : '0.25rem' }}
-          />
-        </button>
+
+        {settings.convertToTraditional && (
+          <div className="flex gap-2 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
+            {[
+              { id: 'twp', label: '台灣正體＋慣用語 (twp)' },
+              { id: 'tw', label: '台灣正體純字形 (s2tw)' },
+            ].map((mode) => (
+              <SmallButton
+                key={mode.id}
+                isActive={(settings.convertMode || 'twp') === mode.id}
+                onClick={() => handleChange('convertMode', mode.id)}
+              >
+                {mode.label}
+              </SmallButton>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Writing Mode */}

@@ -83,6 +83,8 @@ export default function ExportButton({ content, chapters, cover, settings, onRes
   const [progress, setProgress] = useState({ stage: '', message: '' })
   const blobsRef = useRef([]) // [{blob, filename}]
 
+  const convertMode = settings.convertMode || 'twp'
+
   // 簡轉繁處理
   const processConversion = async (chaptersToConvert) => {
     const totalCh = chaptersToConvert.length
@@ -93,8 +95,8 @@ export default function ExportButton({ content, chapters, cover, settings, onRes
       }
       result.push({
         ...chaptersToConvert[i],
-        title: await convertToTraditional(chaptersToConvert[i].title),
-        content: await convertToTraditional(chaptersToConvert[i].content),
+        title: await convertToTraditional(chaptersToConvert[i].title, convertMode),
+        content: await convertToTraditional(chaptersToConvert[i].content, convertMode),
       })
       if (i % 20 === 0) await new Promise(r => setTimeout(r, 0))
     }
@@ -131,12 +133,12 @@ export default function ExportButton({ content, chapters, cover, settings, onRes
 
       if (settings.convertToTraditional) {
         processedChapters = await processConversion(chapters)
-        processedTitle = await convertToTraditional(settings.title)
+        processedTitle = await convertToTraditional(settings.title, convertMode)
       }
 
       let processedAuthor = settings.author
       if (settings.convertToTraditional && settings.author) {
-        processedAuthor = await convertToTraditional(settings.author)
+        processedAuthor = await convertToTraditional(settings.author, convertMode)
       }
 
       const baseFilename = generateFilename({
@@ -284,7 +286,7 @@ export default function ExportButton({ content, chapters, cover, settings, onRes
     { label: '章節數', value: `${chapters.length} 章` },
     { label: '總字數', value: `約 ${Math.round(totalChars / 10000)} 萬字` },
     { label: '封面', value: cover ? '已設定' : '無' },
-    { label: '簡轉繁', value: settings.convertToTraditional ? '是' : '否' },
+    { label: '簡轉繁', value: settings.convertToTraditional ? (convertMode === 'tw' ? '是（純字形）' : '是（台灣詞彙）') : '否' },
     { label: '排版', value: settings.writingMode === 'vertical' ? '直排' : '橫排' },
     { label: '字型', value: fontConfig?.name || '預設' },
     { label: '嵌入字型', value: settings.embedFont ? '是（子集化）' : '否' },

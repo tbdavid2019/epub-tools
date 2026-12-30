@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "dev:vite": "vite",
     "build:vite": "vite build",
-    "test": "node --test tests/converter.test.mjs"
+    "test": "node --test tests/converter.test.mjs",
+    "postinstall": "node scripts/patch-css-select-is-tag.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.1.5",
@@ -34,6 +35,8 @@
     "css-what": "^8.1.0",
     "node-abi": {
       "semver": "^7.8.6"
-    }
+    },
+    "domutils": "^4.1.0",
+    "postcss-selector-parser": "^6.1.6"
   }
 }

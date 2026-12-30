@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "dev:vite": "vite",
     "build:vite": "vite build",
-    "test": "node --test tests/converter.test.mjs",
+    "test": "node --test",
     "postinstall": "node scripts/patch-css-select-is-tag.mjs"
   },
   "dependencies": {

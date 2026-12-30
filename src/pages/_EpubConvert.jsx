@@ -441,6 +441,7 @@ export default function EpubConvert() {
                         key={mode.id}
                         type="button"
                         disabled={isProcessing}
+                        aria-pressed={isActive}
                         onClick={() => setConvertMode(mode.id)}
                         className="p-4 rounded-2xl border text-left transition-all"
                         style={{

@@ -25,4 +25,11 @@ describe('epub-tools OpenCC converter', () => {
       '坐出租車去見軟件工程師，一群的士兵'
     )
   })
+
+  it('handles empty input, default mode, and unknown mode fallback safely', async () => {
+    assert.equal(await convertToTraditional(''), '')
+    assert.equal(await convertToTraditional('', 'tw'), '')
+    assert.equal(await convertToTraditional('软件'), '軟體')
+    assert.equal(await convertToTraditional('软件和一群的士兵', 'unknown'), '軟體和一群的士兵')
+  })
 })

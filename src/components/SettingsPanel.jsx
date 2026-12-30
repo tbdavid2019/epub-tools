@@ -130,10 +130,12 @@ export default function SettingsPanel({ settings, setSettings }) {
     </button>
   )
 
-  const SmallButton = ({ isActive, onClick, children }) => (
+  const SmallButton = ({ isActive, onClick, children, ...props }) => (
     <button
+      type="button"
       onClick={onClick}
       className="py-2 px-3 rounded-xl border text-sm transition-all"
+      {...props}
       style={{
         borderColor: isActive ? 'var(--accent-primary)' : 'var(--border)',
         background: isActive ? 'rgba(212, 165, 165, 0.1)' : 'transparent',
@@ -437,6 +439,10 @@ export default function SettingsPanel({ settings, setSettings }) {
             </p>
           </div>
           <button
+            type="button"
+            role="switch"
+            aria-checked={settings.convertToTraditional}
+            aria-label="簡體轉繁體"
             onClick={() => handleChange('convertToTraditional', !settings.convertToTraditional)}
             className="relative w-14 h-8 rounded-full transition-colors"
             style={{ 
@@ -453,19 +459,23 @@ export default function SettingsPanel({ settings, setSettings }) {
         </div>
 
         {settings.convertToTraditional && (
-          <div className="flex gap-2 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
+          <div className="flex flex-wrap gap-2 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
             {[
               { id: 'twp', label: '台灣正體＋慣用語 (twp)' },
               { id: 'tw', label: '台灣正體純字形 (s2tw)' },
-            ].map((mode) => (
-              <SmallButton
-                key={mode.id}
-                isActive={(settings.convertMode || 'twp') === mode.id}
-                onClick={() => handleChange('convertMode', mode.id)}
-              >
-                {mode.label}
-              </SmallButton>
-            ))}
+            ].map((mode) => {
+              const isActive = (settings.convertMode || 'twp') === mode.id
+              return (
+                <SmallButton
+                  key={mode.id}
+                  isActive={isActive}
+                  aria-pressed={isActive}
+                  onClick={() => handleChange('convertMode', mode.id)}
+                >
+                  {mode.label}
+                </SmallButton>
+              )
+            })}
           </div>
         )}
       </div>
